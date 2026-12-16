@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Elektrogazpayvandchilar — Modul Test</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1a202c;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    background: var(--card);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lang-toggle {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .subbar {
+    padding: 12px 16px 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .subbar-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .status-row {
+    padding: 12px 16px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .q-counter {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-streak {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #b45309;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-timer {
+    background: var(--primary-light);
+    border: 1px solid #bfdbfe;
+    color: var(--primary);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge-timer.warn {
+    background: var(--danger-bg);
+    border-color: #fecaca;
+    color: var(--danger);
+  }
+  .progress-wrap {
+    padding: 0 16px 14px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .card {
+    margin: 0 16px 16px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--border);
+  }
+  .q-text-uz {
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+  .q-text-ru {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .q-formula-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0 16px;
+    text-align: center;
+    font-family: "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .q-formula-frac {
+    display: inline-block;
+    vertical-align: middle;
+    text-align: center;
+  }
+  .q-formula-num {
+    border-bottom: 1.5px solid #0f172a;
+    padding: 0 6px 2px;
+    display: block;
+  }
+  .q-formula-den {
+    padding: 2px 6px 0;
+    display: block;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 14px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: #93c5fd;
+    background: #f8fafc;
+  }
+  .opt-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .opt-content {
+    flex: 1;
+  }
+  .opt-uz {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: #1e293b;
+  }
+  .opt-ru {
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .opt-btn.selected .opt-letter {
+    background: var(--primary);
+    color: #fff;
+  }
+  .opt-btn.correct {
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+  .opt-btn.correct .opt-letter {
+    background: var(--success);
+    color: #fff;
+  }
+  .opt-btn.wrong {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+  }
+  .opt-btn.wrong .opt-letter {
+    background: var(--danger);
+    color: #fff;
+  }
+  .nav-footer {
+    padding: 0 16px 24px;
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    flex: 1;
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .screen {
+    padding: 16px;
+  }
+  .hero-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 24px 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .hero-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 6px;
+  }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 20px;
+    line-height: 1.45;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .mode-card {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    background: #fff;
+    text-align: left;
+  }
+  .mode-card.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  .mode-card strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .mode-card span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .score-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    border: 4px solid var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .score-circle .big {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .score-circle .small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+  }
+  .stat-box b {
+    display: block;
+    font-size: 17px;
+  }
+  .stat-box span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .review-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+    font-size: 13.5px;
+  }
+  .review-item.ok { border-left: 4px solid var(--success); }
+  .review-item.bad { border-left: 4px solid var(--danger); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-title">Modul test</div>
+    <button class="lang-toggle" id="langBtn" onclick="toggleLang()">UZ + RU</button>
+  </div>
+
+  <div id="startScreen" class="screen">
+    <div class="hero-card">
+      <h1 class="hero-title">Elektrogazpayvandchilar attestatsiyasi</h1>
+      <p class="hero-sub">Jami 108 ta rasmiy savoldan iborat interaktiv sinov. Rejimni tanlang va testni boshlang.</p>
+      
+      <div class="mode-grid">
+        <div class="mode-card active" data-count="20" onclick="selectCount(20, this)">
+          <strong>20 ta savol</strong>
+          <span>20 daqiqa • Imtihon</span>
+        </div>
+        <div class="mode-card" data-count="30" onclick="selectCount(30, this)">
+          <strong>30 ta savol</strong>
+          <span>30 daqiqa • Kengaytirilgan</span>
+        </div>
+        <div class="mode-card" data-count="50" onclick="selectCount(50, this)">
+          <strong>50 ta savol</strong>
+          <span>50 daqiqa • Yarim baza</span>
+        </div>
+        <div class="mode-card" data-count="108" onclick="selectCount(108, this)">
+          <strong>Barcha 108 ta</strong>
+          <span>90 daqiqa • Toʻliq baza</span>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span>Savollarni aralashtirish (tasodifiy)</span>
+        <input type="checkbox" id="shuffleCheck" checked style="width:18px;height:18px;">
+      </div>
+      <div class="toggle-row">
+        <span>Javobni darhol tekshirish</span>
+        <input type="checkbox" id="instantCheck" checked style="width:18px;height:18px;">
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="startQuiz()">Testni boshlash</button>
+    </div>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="subbar">
+      <button class="back-btn" onclick="confirmExit()" title="Chiqish">←</button>
+      <div class="subbar-text" id="quizHeaderTitle">Yangilangan 108 talik test ishlash</div>
+    </div>
+
+    <div class="status-row">
+      <div class="q-counter" id="qCounter">Savol 1 / 20</div>
+      <div class="badges">
+        <div class="badge-streak" title="Ketma-ket toʻgʻri javoblar">🔥 <span id="streakVal">0</span></div>
+        <div class="badge-timer" id="timerVal">20:00</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 5%;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-text-uz" id="qTextUz"></div>
+      <div class="q-text-ru" id="qTextRu"></div>
+      <div id="qExtraBox"></div>
+      <div class="options" id="optionsBox"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn btn-secondary" id="prevBtn" onclick="prevQ()">Oldingi</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQ()">Keyingi</button>
+    </div>
+  </div>
+
+  <div id="resultScreen" class="screen hidden">
+    <div class="hero-card">
+      <div class="score-circle">
+        <div class="big" id="resPercent">0%</div>
+        <div class="small" id="resFraction">0 / 20</div>
+      </div>
+      <h2 style="text-align:center;margin:0 0 4px;" id="resTitle">Test yakunlandi!</h2>
+      <p style="text-align:center;color:var(--muted);font-size:13.5px;margin:0;" id="resSub"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box"><b style="color:var(--success)" id="statOk">0</b><span>Toʻgʻri</span></div>
+        <div class="stat-box"><b style="color:var(--danger)" id="statBad">0</b><span>Notoʻgʻri</span></div>
+        <div class="stat-box"><b style="color:#d97706" id="statStreak">0</b><span>Maks. seriya</span></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <button class="btn btn-secondary" onclick="goHome()">Bosh menyu</button>
+        <button class="btn btn-primary" onclick="startQuiz()">Qayta ishlash</button>
+      </div>
+
+      <div id="reviewList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [{"id": 1, "uz": "8 метр юқорида электр пайвандлаш ишлари олиб борилаётганда пастда қанча радиусда ёнувчи буюмлар ва материаллардан тозаланган бўлиши керак?", "ru": "В каком радиусе место проведения электросварочный работ должно быть очищено от горючих веществ и материалов, если работа ведется на высоте 8 метров?", "options": [{"letter": "A", "uz": "5 метр", "ru": ""}, {"letter": "B", "uz": "10 метр", "ru": ""}, {"letter": "C", "uz": "11 метр", "ru": ""}], "correct": "B"}, {"id": 2, "uz": "Очиқ оловли ишларни бажаришга вақтинчалик рухсатнома қанча муддатга берилади?", "ru": "На сколько разрешается продление одного и того же разрешения на производство огневых работ.", "options": [{"letter": "A", "uz": "Бир сменадан ортиқ бўлмаган муддатга", "ru": "Не более чем на одну смену"}, {"letter": "B", "uz": "Икки сменага", "ru": "Два смену"}, {"letter": "C", "uz": "Бир ҳафта муддатга", "ru": "На одну неделю"}], "correct": "A"}, {"id": 3, "uz": "Очиқ оловли иш олиб борилаётган жойдан қанча масофада кислородли ва ёнувчи газли баллонларни ўрнатиш мумкин?", "ru": "На каком расстоянии от места проведения огневых работ можно располагать баллоны с газом?", "options": [{"letter": "A", "uz": "10 метр", "ru": ""}, {"letter": "B", "uz": "1 метр", "ru": ""}, {"letter": "C", "uz": "5 метр", "ru": ""}], "correct": "C"}, {"id": 4, "uz": "Суюқ ёнилғи сақланган цистернани таъмирлаш вақтида электр пайвандлаш аппарати ёнидаги бошқа суюқ ёнилғи сақланаётган цистернадан камида қанча масофада ўрнатилиши керак?", "ru": "На каком расстоянии при ремонте резервуаров следует располагать электросварочные аппараты от соседних эксплуатирующих резервуаров?", "options": [{"letter": "A", "uz": "15 метр", "ru": ""}, {"letter": "B", "uz": "10 метр", "ru": ""}, {"letter": "C", "uz": "20 метр", "ru": ""}], "correct": "C"}, {"id": 5, "uz": "Очиқ оловли иш олиб борилаётган жойдан қанча масофада ацетилен генераторини ўрнатиш мумкин?", "ru": "На каком расстоянии от места проведения огневых работ можно установить ацетиленовый генератор?", "options": [{"letter": "A", "uz": "5 метр", "ru": ""}, {"letter": "B", "uz": "10 метр", "ru": ""}, {"letter": "C", "uz": "1 метр", "ru": ""}], "correct": "B"}, {"id": 6, "uz": "Кукунли ўт ўчиргич(ОП) қайси ёнғин ўчоқларини ўчириш учун мўнжалланган?", "ru": "Порошковыми огнетушителями допускается тушить возгорания?", "options": [{"letter": "A", "uz": "ёнувчи газ моддалари, нефть махсулотларини, эритгичларни,  қаттиқ моддаларни ва кучланиши 1000 В дан юқори бўлмаган электр  қурилмаларидаги  оловни  ўчириш учун мўлжалланган", "ru": "предназначены для тушения твердых, жидких и газообразных веществ, нефтепродуктов, а также эл/установок, находящихся под напряжением до 1000В"}, {"letter": "B", "uz": "нефт махсулотлари ва кучланиши 6000В гача булган электрқурилмаларидаги оловни ўчириш учун мўлжалланган", "ru": "предназначены для тушения веществ, нефтепродуктов, а также эл.установок, находящихся под напряжением до 6000 В"}, {"letter": "C", "uz": "10000 В гача булган электр қурилмаларидаги оловни ўчириш учун мўлжалланган", "ru": "предназначены для тушения  эл/установок, находящихся под напряжением до 10000В"}], "correct": "A"}, {"id": 7, "uz": "Нефт махсулотлари тўкилган жойларга қанча қалинликда қум сепиш тавсия қилинади?", "ru": "Каким слоем песка рекомендуется засыпать места разлива нефтепродуктов?", "options": [{"letter": "A", "uz": "1 см", "ru": ""}, {"letter": "B", "uz": "5 см", "ru": ""}, {"letter": "C", "uz": "1 см", "ru": ""}], "correct": "B"}, {"id": 8, "uz": "Очиқ оловли иш олиб борилаётган жойда баллонларни ўрнатишда баллон билан баллон оралиқ масофаси қанча?", "ru": "На каком расстоянии друг от друга можно располагать газовые баллоны на  месте проведения огневых работ?", "options": [{"letter": "A", "uz": "3 метр", "ru": ""}, {"letter": "B", "uz": "5 метр", "ru": ""}, {"letter": "C", "uz": "10 метр", "ru": ""}], "correct": "B"}, {"id": 9, "uz": "Очиқ оловли иш ёрдамида монтаж ишлари олиб борилганда газ шланги узунлиги қанчагача рухсат этилади?", "ru": "Максимальная длина шлангов при ведении газосварочных и газорезательных на строительных площадках?", "options": [{"letter": "A", "uz": "10 метр", "ru": ""}, {"letter": "B", "uz": "30 метр", "ru": ""}, {"letter": "C", "uz": "40 метр", "ru": ""}], "correct": "B"}, {"id": 10, "uz": "Ацетилен генераторидан тўкилган  карбид қолдиқлари  қанча чуқурликда кўмилади?", "ru": "На какую глубину закапываются остаток карбида, выгружаемые из ацетиленового генератора?", "options": [{"letter": "A", "uz": "10 см", "ru": ""}, {"letter": "B", "uz": "20 см", "ru": ""}, {"letter": "C", "uz": "0,5 м", "ru": ""}], "correct": "C"}, {"id": 11, "uz": "Иш жойида нечта захира баллонлари бўлиши мумкин?", "ru": "Какое количество запасных баллонов можно иметь на рабочем месте?", "options": [{"letter": "A", "uz": "Битта", "ru": "Один"}, {"letter": "B", "uz": "Иккита баллон", "ru": "Два баллона"}, {"letter": "C", "uz": "Рухсат этилмайди", "ru": "Не разрешается"}], "correct": "C"}, {"id": 12, "uz": "Очиқ олов ёрдамида ишловчи қачон иш бошлаши мумкин?", "ru": "Когда эл.сварщик, газорезчик  имеет право приступить к проведению огневых работ?", "options": [{"letter": "A", "uz": "тайёргарлик ишлари ва рухсатномада белгиланган тадбирларни бажариб, масъул шахснинг кўрсатмасидан сўнг", "ru": "работ только после выполнения подготовительных мероприятий, отмеченных в разрешении и указаний, ответственного за их проведение огневых работ"}, {"letter": "B", "uz": "оловли ишларга наряд-допуска олгандан сўнг", "ru": "работ только после получения наряд-допуск на проведение огневых работ"}, {"letter": "C", "uz": "фақат рахбарнинг кўрсатмасидан сўнг", "ru": "работ только после  указание начальника"}], "correct": "A"}, {"id": 13, "uz": "Портлаш ва портлаш-ёнғин хавфи мавжуд объектларда (авария ҳолатларидан ташқари) очиқ оловли ишлар сутканинг қайси вақтида бажарилишига рухсат этилади?", "ru": "В какое время должны производиться огневые работы на взрывоопасных и взрывопожароопасных объектах? (за исключением аварийных)", "options": [{"letter": "A", "uz": "исталган вақт", "ru": "любой время"}, {"letter": "B", "uz": "тунги вақт", "ru": "ночное время"}, {"letter": "C", "uz": "кундузги вақт", "ru": "дневное время"}], "correct": "C"}, {"id": 14, "uz": "Ишлаб чиқаришда портлаш хавфи мавжуд бўлган жойларда оловли ишларни бажариш учун расмийлаштирилган наряд-рухсатномани ким тасдиқлайди?", "ru": "Кто утверждает наряд-допуск на проведение огневых работ во взрывоопасных производствах?", "options": [{"letter": "A", "uz": "Бош мухандис", "ru": "Гл.инженер"}, {"letter": "B", "uz": "Ёнғин хавфсизлиги", "ru": "Пожарной безопасност"}, {"letter": "C", "uz": "Цех бошлиғи", "ru": "Начальник цех"}], "correct": "A"}, {"id": 15, "uz": "Нефть маҳсулотларини қуйиш ва тўкиш ишлари амалга оширилаётган вақтда тўкиш-қуйиш эстакадаларидан қанча масофагача бўлган ҳудудда оловли ишларни бажариш тақиқланади?", "ru": "На каком расстоянии от сливо-наливных эстакад во время слива и налива нефти запрещается проведение огневых работ не связанные с монтажом или ремонтом оборудования?", "options": [{"letter": "A", "uz": "40 метр", "ru": ""}, {"letter": "B", "uz": "50 метр", "ru": ""}, {"letter": "C", "uz": "100 метр", "ru": ""}], "correct": "C"}, {"id": 16, "uz": "Ёқилғи қуйиш шохобчаларидан камида қанча масофад
